@@ -209,6 +209,21 @@ def llm_note(report: dict) -> str:
     return f"The AI review did not fully run{': ' + reason if reason else ''}."
 
 
+def commit_sha() -> str:
+    """The commit people pushed. On a pull request GITHUB_SHA is GitHub's temporary merge commit,
+    which nobody recognizes, so the pull request's head commit is used instead."""
+    event_path = env("GITHUB_EVENT_PATH")
+    if event_path and os.path.exists(event_path):
+        try:
+            with open(event_path, encoding="utf-8") as fh:
+                head = ((json.load(fh).get("pull_request") or {}).get("head") or {}).get("sha")
+            if head:
+                return str(head)
+        except (OSError, ValueError, AttributeError):
+            pass
+    return env("GITHUB_SHA")
+
+
 def post_pr_comment(body: str) -> None:
     """Post or update the one TDIA comment on the pull request. Never fails the job."""
     token = env("TDIA_GITHUB_TOKEN")
@@ -331,7 +346,7 @@ def run() -> int:
     write_output("critical", by_sev.get("critical", 0))
     write_output("high", by_sev.get("high", 0))
 
-    text = summary_text(scan_url, state, total, by_sev, env("GITHUB_SHA"), llm_note(report))
+    text = summary_text(scan_url, state, total, by_sev, commit_sha(), llm_note(report))
     if env("GITHUB_STEP_SUMMARY"):
         with open(env("GITHUB_STEP_SUMMARY"), "a", encoding="utf-8") as fh:
             fh.write(text)
