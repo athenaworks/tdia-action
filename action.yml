@@ -1,0 +1,59 @@
+name: 'TDIA Technical Debt Scan'
+description: 'Scan this repository for technical debt with TDIA and report the result on the job and the pull request.'
+author: 'Athenaworks'
+branding:
+  icon: 'search'
+  color: 'purple'
+
+inputs:
+  api-key:
+    description: 'A TDIA workspace API key (Workspace settings > General > API keys). Store it as a repository secret.'
+    required: true
+  tdia-url:
+    description: 'Your TDIA address. Change it only if your workspace is on another TDIA server.'
+    required: false
+    default: 'https://tdia.athenaworks.com'
+  fail-on-severity:
+    description: 'Fail the job if any finding is at or above this severity (critical, high, medium or low). Leave empty to never fail on findings.'
+    required: false
+    default: ''
+  post-pr-comment:
+    description: 'Post or update a comment with the result on the pull request.'
+    required: false
+    default: 'true'
+  github-token:
+    description: 'Token used only to post the pull request comment. The default workflow token is enough.'
+    required: false
+    default: ${{ github.token }}
+  wait-minutes:
+    description: 'How many minutes to wait for the scan to finish before the job fails.'
+    required: false
+    default: '30'
+
+outputs:
+  scan-url:
+    description: 'Link to the scan in TDIA.'
+    value: ${{ steps.scan.outputs.scan-url }}
+  findings:
+    description: 'Number of findings.'
+    value: ${{ steps.scan.outputs.findings }}
+  critical:
+    description: 'Number of critical findings.'
+    value: ${{ steps.scan.outputs.critical }}
+  high:
+    description: 'Number of high findings.'
+    value: ${{ steps.scan.outputs.high }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: scan
+      shell: bash
+      run: python3 "${{ github.action_path }}/tdia_action.py"
+      env:
+        TDIA_API_KEY: ${{ inputs.api-key }}
+        TDIA_URL: ${{ inputs.tdia-url }}
+        TDIA_FAIL_ON: ${{ inputs.fail-on-severity }}
+        TDIA_PR_COMMENT: ${{ inputs.post-pr-comment }}
+        TDIA_GITHUB_TOKEN: ${{ inputs.github-token }}
+        TDIA_WAIT_MINUTES: ${{ inputs.wait-minutes }}
