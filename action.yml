@@ -49,7 +49,7 @@ runs:
   steps:
     - id: scan
       shell: bash
-      run: python3 "${{ github.action_path }}/tdia_action.py"
+      run: python3 -u "${{ github.action_path }}/tdia_action.py"
       env:
         TDIA_API_KEY: ${{ inputs.api-key }}
         TDIA_URL: ${{ inputs.tdia-url }}

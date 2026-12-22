@@ -88,6 +88,8 @@ rules as uploading a folder in TDIA:
 
 ## Good to know
 
+- If the TDIA GitHub App is already installed on this repository, you do not need this Action:
+  the App already scans every push and pull request. Using both scans the same code twice.
 - Each run counts toward your workspace's daily scan limit. If it is reached, the job fails
   with a message saying when it resets.
 - Pull requests from forks do not receive repository secrets, so the Action cannot run there.
